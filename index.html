@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Environment Dashboard</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #0d1117;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .dashboard {
+            background: #161b22;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 198, 255, 0.2);
+            text-align: center;
+            border: 1px solid #30363d;
+            width: 350px;
+        }
+        h2 { color: #00c6ff; margin-bottom: 5px; font-size: 1.8em; }
+        p { color: #8b949e; margin-top: 0; margin-bottom: 30px; font-size: 0.95em; }
+        .data-box {
+            background: #21262d;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border: 1px solid #30363d;
+            transition: transform 0.3s;
+        }
+        .data-box:hover { transform: translateY(-5px); border-color: #58a6ff; }
+        .value { font-size: 2.5em; font-weight: bold; color: #58a6ff; margin: 10px 0; }
+        .label { color: #c9d1d9; font-size: 1.1em; letter-spacing: 1px; }
+        .status { margin-top: 25px; font-size: 0.9em; color: #4fb81c; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <h2>IoT Environment Monitor</h2>
+        <p>Live Sensor Data Simulation</p>
+
+        <div class="data-box">
+            <div class="label">🌡️ Temperature</div>
+            <div class="value" id="temp">--°C</div>
+        </div>
+
+        <div class="data-box">
+            <div class="label">💨 Wind Speed</div>
+            <div class="value" id="wind">-- km/h</div>
+        </div>
+
+        <div class="status" id="status">📡 Fetching real-time data...</div>
+    </div>
+
+    <script>
+        // Fetching live data from Open-Meteo API
+        const apiUrl = 'https://api.open-meteo.com/v1/forecast?latitude=22.7276&longitude=72.4385&current_weather=true';
+
+        async function fetchSensorData() {
+            try {
+                const response = await fetch(apiUrl);
+                const data = await response.json();
+                
+                const temperature = data.current_weather.temperature;
+                const windspeed = data.current_weather.windspeed;
+
+                document.getElementById('temp').innerText = temperature + '°C';
+                document.getElementById('wind').innerText = windspeed + ' km/h';
+                document.getElementById('status').innerText = "🟢 Live Data Connected";
+                
+            } catch (error) {
+                document.getElementById('status').innerText = "🔴 Connection Error";
+                document.getElementById('status').style.color = "#ff4a4a";
+            }
+        }
+
+        // Run immediately, then update every 10 seconds
+        fetchSensorData();
+        setInterval(fetchSensorData, 10000);
+    </script>
+
+</body>
+</html>
